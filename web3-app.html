@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Web3 App</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #111;
+      color: #fff;
+      font-family: 'Courier New', monospace;
+      min-height: 100vh;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 32px;
+      border-bottom: 1px solid #2a2a2a;
+    }
+
+    header h1 { font-size: 20px; font-weight: bold; }
+
+    #header-btn {
+      padding: 8px 20px;
+      border-radius: 8px;
+      background: #1d4ed8;
+      color: #fff;
+      border: none;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    #header-btn.connected {
+      background: rgba(239,68,68,0.2);
+      color: #f87171;
+      border: 1px solid rgba(239,68,68,0.3);
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section {
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 22px 24px;
+      background: rgba(255,255,255,0.02);
+    }
+
+    .section-label {
+      font-size: 11px;
+      color: #555;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    /* Wallet buttons */
+    .wallet-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .wallet-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 16px 12px;
+      border-radius: 12px;
+      border: 1px solid #2a2a2a;
+      background: rgba(255,255,255,0.04);
+      color: #aaa;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .wallet-btn:hover { border-color: #444; background: rgba(255,255,255,0.07); }
+
+    .wallet-btn.active {
+      border-color: #3b82f6;
+      background: rgba(59,130,246,0.1);
+      color: #60a5fa;
+    }
+
+    .wallet-btn .icon { font-size: 24px; }
+    .wallet-btn .name { font-size: 14px; font-weight: 600; color: #fff; }
+    .wallet-btn .sub { font-size: 11px; color: #555; }
+    .wallet-btn.active .sub { color: #60a5fa; }
+
+    /* Address bar */
+    .address-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .address-box {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid #2a2a2a;
+      font-size: 13px;
+      color: #4ade80;
+      font-family: inherit;
+    }
+
+    .address-box.empty { color: #444; font-style: italic; }
+
+    .disconnect-btn {
+      padding: 12px 20px;
+      border-radius: 8px;
+      border: 1px solid rgba(248,113,113,0.4);
+      color: #f87171;
+      background: transparent;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .disconnect-btn:hover { background: rgba(248,113,113,0.1); }
+
+    /* Chain buttons */
+    .chain-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .chain-btn {
+      padding: 10px 22px;
+      border-radius: 8px;
+      border: 1px solid #2a2a2a;
+      background: rgba(255,255,255,0.04);
+      color: #aaa;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .chain-btn:hover { border-color: #444; }
+
+    .chain-btn.active {
+      background: #fff;
+      color: #000;
+      border-color: #fff;
+      font-weight: 600;
+    }
+
+    .chain-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .chain-hint { font-size: 11px; color: #444; margin-left: 4px; }
+
+    /* Form rows */
+    .form-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .form-row:last-child { margin-bottom: 0; }
+
+    .form-label {
+      font-size: 13px;
+      color: #aaa;
+      min-width: 110px;
+    }
+
+    .form-input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid #2a2a2a;
+      color: #fff;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    .form-input:focus { border-color: #444; }
+    .form-input::placeholder { color: #444; }
+    .form-input:disabled { opacity: 0.35; }
+    .form-input.small { max-width: 160px; flex: none; }
+
+    .send-btn {
+      padding: 10px 24px;
+      border-radius: 8px;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .send-btn:hover:not(:disabled) { background: #15803d; }
+    .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .send-btn.success { background: #15803d; }
+    .send-btn.pending { background: #166534; color: #86efac; cursor: wait; }
+
+    .sign-btn {
+      padding: 10px 24px;
+      border-radius: 8px;
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .sign-btn:hover:not(:disabled) { background: #4338ca; }
+    .sign-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .sig-label { font-size: 11px; color: #444; margin-bottom: 8px; }
+
+    .sig-output {
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid #2a2a2a;
+      font-size: 11px;
+      color: #555;
+      word-break: break-all;
+      min-height: 44px;
+      font-family: inherit;
+    }
+
+    .sig-output.filled { color: #a5b4fc; }
+
+    .tx-hash {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: rgba(74,222,128,0.06);
+      border: 1px solid rgba(74,222,128,0.15);
+      font-size: 11px;
+      color: #4ade80;
+      word-break: break-all;
+      display: none;
+      font-family: inherit;
+    }
+
+    .hint { font-size: 11px; color: #444; font-style: italic; margin-top: 8px; }
+
+    #global-error {
+      display: none;
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(239,68,68,0.15);
+      border: 1px solid rgba(239,68,68,0.4);
+      color: #f87171;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 13px;
+      z-index: 999;
+      max-width: 520px;
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Web3 App</h1>
+  <button id="header-btn" onclick="disconnectWallet()">Not Connected</button>
+</header>
+
+<div class="container">
+
+  <!-- SECTION 1: Wallet Connect -->
+  <div class="section">
+    <div class="section-label">① Wallet Connect Section</div>
+    <div class="wallet-grid">
+      <button class="wallet-btn" id="btn-metamask" onclick="connectWallet('metamask', this)">
+        <span class="icon">🦊</span>
+        <span class="name">MetaMask</span>
+        <span class="sub" id="sub-metamask">Click to connect</span>
+      </button>
+      <button class="wallet-btn" id="btn-coinbase" onclick="connectWallet('coinbase', this)">
+        <span class="icon">🔵</span>
+        <span class="name">Coinbase</span>
+        <span class="sub" id="sub-coinbase">Click to connect</span>
+      </button>
+      <button class="wallet-btn" id="btn-walletconnect" onclick="connectWallet('walletconnect', this)">
+        <span class="icon">🔗</span>
+        <span class="name">WalletConnect</span>
+        <span class="sub" id="sub-walletconnect">Click to connect</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- SECTION 2: Connected Address -->
+  <div class="section">
+    <div class="section-label">② Connected Address (shown after connecting)</div>
+    <div class="address-row">
+      <div class="address-box empty" id="address-box">Connect a wallet to see your address here...</div>
+      <button class="disconnect-btn" id="disconnect-btn" onclick="disconnectWallet()" style="display:none">Disconnect</button>
+    </div>
+  </div>
+
+  <!-- SECTION 3: Switch Chain -->
+  <div class="section">
+    <div class="section-label">③ Switch Chain Section</div>
+    <div class="chain-row">
+      <button class="chain-btn active" id="chain-mainnet" onclick="switchChain('Ethereum Mainnet', this)" disabled>Mainnet</button>
+      <button class="chain-btn" id="chain-polygon" onclick="switchChain('Polygon', this)" disabled>Polygon</button>
+      <button class="chain-btn" id="chain-sepolia" onclick="switchChain('Sepolia', this)" disabled>Sepolia</button>
+      <span class="chain-hint">← highlighted = active chain</span>
+    </div>
+  </div>
+
+  <!-- SECTION 4: Send Transaction -->
+  <div class="section">
+    <div class="section-label">④ Send Transaction Section</div>
+    <div class="form-row">
+      <span class="form-label">To address:</span>
+      <input class="form-input" id="tx-to" placeholder="0xRecipient..." disabled />
+    </div>
+    <div class="form-row">
+      <span class="form-label">Amount (ETH):</span>
+      <input class="form-input small" id="tx-amount" placeholder="0.01" value="0.01" disabled />
+      <button class="send-btn" id="send-btn" onclick="sendTransaction()" disabled>Send ETH</button>
+    </div>
+    <div class="tx-hash" id="tx-hash"></div>
+    <div class="hint" id="tx-hint">Connect a wallet to send transactions</div>
+  </div>
+
+  <!-- SECTION 5: Sign Message -->
+  <div class="section">
+    <div class="section-label">⑤ Sign Message Section</div>
+    <div class="form-row">
+      <span class="form-label">Message:</span>
+      <input class="form-input" id="msg-input" placeholder="Hello Web3!" value="Hello Web3!" disabled />
+      <button class="sign-btn" id="sign-btn" onclick="signMessage()" disabled>Sign Message</button>
+    </div>
+    <div class="sig-label">Signature output:</div>
+    <div class="sig-output" id="sig-output">0xabc123def456... (appears here after signing)</div>
+    <div class="hint" id="sign-hint">Connect a wallet to sign messages</div>
+  </div>
+
+</div>
+
+<div id="global-error"></div>
+
+<script>
+  // ── Chain config ──────────────────────────────────────────────────────────
+  const CHAINS = {
+    'Ethereum Mainnet': { chainId: '0x1',      name: 'Ethereum Mainnet' },
+    'Polygon':          { chainId: '0x89',     name: 'Polygon Mainnet',
+                          rpcUrls: ['https://polygon-rpc.com'],
+                          nativeCurrency: { name: 'MATIC', symbol: 'MATIC', decimals: 18 },
+                          blockExplorerUrls: ['https://polygonscan.com'] },
+    'Sepolia':          { chainId: '0xaa36a7', name: 'Sepolia Testnet',
+                          rpcUrls: ['https://rpc.sepolia.org'],
+                          nativeCurrency: { name: 'ETH', symbol: 'ETH', decimals: 18 },
+                          blockExplorerUrls: ['https://sepolia.etherscan.io'] }
+  };
+
+  let state = {
+    connected: false,
+    address: '',
+    chain: 'Ethereum Mainnet',
+    connector: ''
+  };
+
+  // ── Helpers ────────────────────────────────────────────────────────────────
+  function showError(msg) {
+    const hint = document.getElementById('global-error');
+    hint.textContent = '⚠ ' + msg;
+    hint.style.display = 'block';
+    setTimeout(() => hint.style.display = 'none', 6000);
+  }
+
+  function onConnected(address, chainName) {
+    state.connected = true;
+    state.address = address;
+    state.chain = chainName;
+
+    const hBtn = document.getElementById('header-btn');
+    hBtn.textContent = address.slice(0,6) + '…' + address.slice(-4);
+    hBtn.classList.add('connected');
+
+    const box = document.getElementById('address-box');
+    box.textContent = `${address} | Chain: ${chainName}`;
+    box.className = 'address-box';
+    document.getElementById('disconnect-btn').style.display = 'block';
+
+    document.querySelectorAll('.chain-btn').forEach(b => b.disabled = false);
+    setActiveChainByName(chainName);
+
+    ['tx-to','tx-amount','msg-input'].forEach(id => document.getElementById(id).disabled = false);
+    document.getElementById('send-btn').disabled = false;
+    document.getElementById('sign-btn').disabled = false;
+    document.getElementById('tx-hint').style.display = 'none';
+    document.getElementById('sign-hint').style.display = 'none';
+  }
+
+  function chainNameFromId(hexId) {
+    for (const [name, cfg] of Object.entries(CHAINS)) {
+      if (cfg.chainId.toLowerCase() === hexId.toLowerCase()) return name;
+    }
+    return 'Unknown Chain';
+  }
+
+  function setActiveChainByName(name) {
+    const map = { 'Ethereum Mainnet': 'chain-mainnet', 'Polygon': 'chain-polygon', 'Sepolia': 'chain-sepolia' };
+    document.querySelectorAll('.chain-btn').forEach(b => b.classList.remove('active'));
+    if (map[name]) document.getElementById(map[name]).classList.add('active');
+  }
+
+  // ── Connect Wallet ─────────────────────────────────────────────────────────
+  async function connectWallet(connector, btn) {
+    // Reset all wallet buttons
+    document.querySelectorAll('.wallet-btn').forEach(b => {
+      b.classList.remove('active');
+      b.querySelector('.sub').textContent = 'Click to connect';
+    });
+
+    if (connector === 'metamask') {
+      if (!window.ethereum) {
+        showError('MetaMask not found! Please install the MetaMask browser extension.');
+        return;
+      }
+      try {
+        btn.querySelector('.sub').textContent = 'Connecting…';
+        // Opens real MetaMask popup
+        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+        const address = accounts[0];
+
+        // Get current chain
+        const chainIdHex = await window.ethereum.request({ method: 'eth_chainId' });
+        const chainName = chainNameFromId(chainIdHex);
+
+        state.connector = 'metamask';
+        btn.classList.add('active');
+        btn.querySelector('.sub').textContent = '✓ Connected';
+        onConnected(address, chainName);
+
+        // Listen for account / chain changes
+        window.ethereum.on('accountsChanged', (accs) => {
+          if (accs.length === 0) { disconnectWallet(); }
+          else {
+            state.address = accs[0];
+            document.getElementById('address-box').textContent = `${accs[0]} | Chain: ${state.chain}`;
+            document.getElementById('header-btn').textContent = accs[0].slice(0,6) + '…' + accs[0].slice(-4);
+          }
+        });
+        window.ethereum.on('chainChanged', (hexId) => {
+          state.chain = chainNameFromId(hexId);
+          setActiveChainByName(state.chain);
+          document.getElementById('address-box').textContent = `${state.address} | Chain: ${state.chain}`;
+        });
+
+      } catch (err) {
+        btn.querySelector('.sub').textContent = 'Click to connect';
+        if (err.code === 4001) showError('Connection rejected by user.');
+        else showError(err.message || 'Connection failed.');
+      }
+
+    } else if (connector === 'coinbase') {
+      showError('Coinbase Wallet requires the Coinbase Wallet browser extension to be installed.');
+    } else if (connector === 'walletconnect') {
+      showError('WalletConnect requires a wallet app. Use MetaMask mobile and scan the QR code — full WalletConnect v2 needs a backend relay. Install the MetaMask extension instead.');
+    }
+  }
+
+  // ── Disconnect ─────────────────────────────────────────────────────────────
+  function disconnectWallet() {
+    state.connected = false;
+    state.address = '';
+    state.connector = '';
+
+    document.querySelectorAll('.wallet-btn').forEach(b => {
+      b.classList.remove('active');
+      b.querySelector('.sub').textContent = 'Click to connect';
+    });
+
+    const hBtn = document.getElementById('header-btn');
+    hBtn.textContent = 'Not Connected';
+    hBtn.classList.remove('connected');
+
+    const box = document.getElementById('address-box');
+    box.textContent = 'Connect a wallet to see your address here...';
+    box.className = 'address-box empty';
+    document.getElementById('disconnect-btn').style.display = 'none';
+
+    document.querySelectorAll('.chain-btn').forEach(b => b.disabled = true);
+
+    ['tx-to','tx-amount','msg-input'].forEach(id => document.getElementById(id).disabled = true);
+    document.getElementById('send-btn').disabled = true;
+    document.getElementById('sign-btn').disabled = true;
+
+    document.getElementById('tx-hash').style.display = 'none';
+    document.getElementById('sig-output').textContent = '0xabc123def456... (appears here after signing)';
+    document.getElementById('sig-output').className = 'sig-output';
+    document.getElementById('tx-hint').style.display = '';
+    document.getElementById('sign-hint').style.display = '';
+  }
+
+  // ── Switch Chain ───────────────────────────────────────────────────────────
+  async function switchChain(chainName, btn) {
+    if (!state.connected) return;
+
+    const cfg = CHAINS[chainName];
+    if (!cfg || !window.ethereum) return;
+
+    try {
+      // Try switching first
+      await window.ethereum.request({
+        method: 'wallet_switchEthereumChain',
+        params: [{ chainId: cfg.chainId }]
+      });
+      // chainChanged event will update UI automatically
+    } catch (err) {
+      // Error 4902 = chain not added yet → add it
+      if (err.code === 4902 && cfg.rpcUrls) {
+        try {
+          await window.ethereum.request({
+            method: 'wallet_addEthereumChain',
+            params: [{
+              chainId: cfg.chainId,
+              chainName: cfg.name,
+              rpcUrls: cfg.rpcUrls,
+              nativeCurrency: cfg.nativeCurrency,
+              blockExplorerUrls: cfg.blockExplorerUrls
+            }]
+          });
+        } catch (addErr) {
+          showError(addErr.message || 'Failed to add network.');
+        }
+      } else if (err.code !== 4001) {
+        showError(err.message || 'Failed to switch chain.');
+      }
+    }
+  }
+
+  // ── Send Transaction ───────────────────────────────────────────────────────
+  async function sendTransaction() {
+    const to = document.getElementById('tx-to').value.trim();
+    const amount = document.getElementById('tx-amount').value.trim();
+    if (!to || !amount) { showError('Please enter a recipient address and amount.'); return; }
+    if (!window.ethereum) { showError('MetaMask not found.'); return; }
+
+    const btn = document.getElementById('send-btn');
+    btn.textContent = 'Confirm in MetaMask…';
+    btn.className = 'send-btn pending';
+    btn.disabled = true;
+    document.getElementById('tx-hash').style.display = 'none';
+
+    try {
+      // Convert ETH amount to wei (hex)
+      const weiValue = BigInt(Math.round(parseFloat(amount) * 1e18)).toString(16);
+
+      // Opens real MetaMask transaction popup
+      const txHash = await window.ethereum.request({
+        method: 'eth_sendTransaction',
+        params: [{
+          from: state.address,
+          to: to,
+          value: '0x' + weiValue,
+          gas: '0x5208' // 21000 gas (standard ETH transfer)
+        }]
+      });
+
+      const hashEl = document.getElementById('tx-hash');
+      hashEl.innerHTML = `Tx Hash: <a href="https://etherscan.io/tx/${txHash}" target="_blank" style="color:#4ade80">${txHash}</a>`;
+      hashEl.style.display = 'block';
+
+      btn.textContent = '✓ Sent!';
+      btn.className = 'send-btn success';
+      setTimeout(() => {
+        btn.textContent = 'Send ETH';
+        btn.className = 'send-btn';
+        btn.disabled = false;
+      }, 4000);
+
+    } catch (err) {
+      btn.textContent = 'Send ETH';
+      btn.className = 'send-btn';
+      btn.disabled = false;
+      if (err.code === 4001) showError('Transaction rejected by user.');
+      else showError(err.message || 'Transaction failed.');
+    }
+  }
+
+  // ── Sign Message ───────────────────────────────────────────────────────────
+  async function signMessage() {
+    const msg = document.getElementById('msg-input').value.trim();
+    if (!msg) { showError('Please enter a message to sign.'); return; }
+    if (!window.ethereum) { showError('MetaMask not found.'); return; }
+
+    const btn = document.getElementById('sign-btn');
+    btn.textContent = 'Confirm in MetaMask…';
+    btn.disabled = true;
+    document.getElementById('sig-output').textContent = 'Waiting for signature…';
+    document.getElementById('sig-output').className = 'sig-output';
+
+    try {
+      // Opens real MetaMask sign popup
+      const sig = await window.ethereum.request({
+        method: 'personal_sign',
+        params: [msg, state.address]
+      });
+
+      document.getElementById('sig-output').textContent = sig;
+      document.getElementById('sig-output').className = 'sig-output filled';
+      btn.textContent = 'Sign Message';
+      btn.disabled = false;
+
+    } catch (err) {
+      document.getElementById('sig-output').textContent = '0xabc123def456... (appears here after signing)';
+      document.getElementById('sig-output').className = 'sig-output';
+      btn.textContent = 'Sign Message';
+      btn.disabled = false;
+      if (err.code === 4001) showError('Signing rejected by user.');
+      else showError(err.message || 'Signing failed.');
+    }
+  }
+
+  // ── On page load: check if already connected ───────────────────────────────
+  window.addEventListener('load', async () => {
+    if (window.ethereum) {
+      try {
+        const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+        if (accounts.length > 0) {
+          const chainIdHex = await window.ethereum.request({ method: 'eth_chainId' });
+          const chainName = chainNameFromId(chainIdHex);
+          state.connector = 'metamask';
+          document.getElementById('btn-metamask').classList.add('active');
+          document.getElementById('sub-metamask').textContent = '✓ Connected';
+          onConnected(accounts[0], chainName);
+        }
+      } catch(_) {}
+    }
+  });
+</script>
+
+</body>
+</html>
